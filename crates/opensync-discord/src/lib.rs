@@ -224,20 +224,22 @@ fn now_secs() -> i64 {
 }
 
 fn send_state(client: &mut DiscordIpcClient, state: &PresenceState) -> Result<(), Box<dyn Error>> {
+    // Discord line 1 is the registered app name ("OpenSync"), so details/state
+    // describe the activity, the way Steam does. Never repeat the app name in
+    // state — it appears twice on the profile otherwise.
     match state {
         PresenceState::Idle => client.set_activity(
-            Activity::new().details("Idling").state("OpenSync").assets(
-                Assets::new()
-                    .large_image(logo_image())
-                    .large_text("OpenSync"),
-            ),
+            Activity::new()
+                .details("Idling")
+                .state("Browsing library")
+                .assets(Assets::new().large_image(logo_image()).large_text("OpenSync")),
         ),
         PresenceState::Playing { game_name, slug } => {
             let cover = cover_asset_key(slug);
             client.set_activity(
                 Activity::new()
                     .details(game_name)
-                    .state("OpenSync")
+                    .state("In game")
                     .assets(
                         Assets::new()
                             .large_image(&cover)
