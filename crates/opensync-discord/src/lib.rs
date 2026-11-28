@@ -25,7 +25,7 @@ pub const DEFAULT_CLIENT_ID: &str = "1576382216190042262";
 /// logo renders without requiring an uploaded asset in the Developer Portal.
 /// Override with `OPENSYNC_DISCORD_LOGO` (URL or uploaded asset key).
 pub const DEFAULT_LOGO: &str =
-    "https://raw.githubusercontent.com/piskevalee-cpu/OpenSync/main/Art/opensync.png";
+    "https://raw.githubusercontent.com/piskevalee-cpu/OpenSync/discord-rpc/Art/opensync-discord-idle.png";
 
 const RETRY_INTERVAL: Duration = Duration::from_secs(5);
 const REFRESH_INTERVAL: Duration = Duration::from_secs(60);

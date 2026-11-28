@@ -219,7 +219,7 @@ The launcher publishes your status to Discord on **Linux, macOS, and Windows**. 
 | Env var | Default | Description |
 | --- | --- | --- |
 | `OPENSYNC_DISCORD_CLIENT_ID` | built-in OpenSync app ID (`1576382216190042262`) | Only override when developing against your own Discord application. Normal users need no configuration. |
-| `OPENSYNC_DISCORD_LOGO` | public OpenSync logo URL | Image URL or uploaded Discord asset key used for the idle logo. |
+| `OPENSYNC_DISCORD_LOGO` | textless OpenSync mark on the site's dark background (1024×1024, `Art/opensync-discord-idle.png`) | Image URL or uploaded Discord asset key used for the idle logo. |
 
 The OpenSync logo uses a public URL, so it displays without uploading any assets. Discord asset keys for covers are `cover_<slug>` (e.g. `cover_fogwoods`): the OpenSync application owner can upload cover art under those names in **Rich Presence → Art Assets**. Games without a matching asset still show the game name and `OpenSync` text with the logo. The application's **public key is not required** for Rich Presence — only the application ID is used. Discord must be running locally; the launcher reconnects automatically when it starts or restarts. Flatpak's sandbox may hide Discord's IPC socket — use the AppImage on Linux if presence does not appear.
 
