@@ -2532,6 +2532,7 @@ name = "opensync-discord"
 version = "0.4.3"
 dependencies = [
  "discord-rich-presence",
+ "tracing",
 ]
 
 [[package]]

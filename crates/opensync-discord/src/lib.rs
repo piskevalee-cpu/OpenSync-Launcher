@@ -16,9 +16,10 @@ use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-/// Placeholder app ID. Set `OPENSYNC_DISCORD_CLIENT_ID` to your own application
-/// ID from <https://discord.com/developers/applications> to enable presence.
-pub const DEFAULT_CLIENT_ID: &str = "123456789012345678";
+/// Project-wide OpenSync Discord application ID. Every launcher install uses this
+/// so Rich Presence works with zero configuration. Override with
+/// `OPENSYNC_DISCORD_CLIENT_ID` only when developing your own application.
+pub const DEFAULT_CLIENT_ID: &str = "1576382216190042262";
 
 /// Public OpenSync logo. Discord accepts an image URL for `large_image`, so the
 /// logo renders without requiring an uploaded asset in the Developer Portal.
@@ -143,13 +144,17 @@ fn worker(client_id: String, enabled: Arc<AtomicBool>, rx: Receiver<Command>) {
                         last_sent_at = Some(Instant::now());
                     }
                     if applied {
+                        tracing::info!(?state, "Discord Rich Presence connected");
                         client = Some(fresh);
                         connected = true;
                     } else {
                         retry_at = Instant::now() + RETRY_INTERVAL;
                     }
                 }
-                Err(()) => retry_at = Instant::now() + RETRY_INTERVAL,
+                Err(()) => {
+                    tracing::debug!("Discord IPC unavailable; retrying in 5s");
+                    retry_at = Instant::now() + RETRY_INTERVAL;
+                }
             }
             continue;
         }
@@ -164,9 +169,11 @@ fn worker(client_id: String, enabled: Arc<AtomicBool>, rx: Receiver<Command>) {
 
         if let Some(active) = client.as_mut() {
             if send_state(active, &state).is_ok() {
+                tracing::info!(?state, "Discord Rich Presence updated");
                 last_sent = Some(state.clone());
                 last_sent_at = Some(Instant::now());
             } else {
+                tracing::warn!(?state, "Discord activity update failed; reconnecting");
                 client = None;
                 connected = false;
                 retry_at = Instant::now() + RETRY_INTERVAL;

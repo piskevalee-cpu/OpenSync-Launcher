@@ -7,3 +7,4 @@ repository.workspace = true
 
 [dependencies]
 discord-rich-presence.workspace = true
+tracing.workspace = true
