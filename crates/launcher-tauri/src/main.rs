@@ -134,11 +134,8 @@ fn main() {
             tauri::async_runtime::spawn(async move {
                 loop {
                     match discord_rx.recv().await {
-                        Ok(LauncherEvent::GameSessionStarted { name, slug, .. }) => {
-                            discord_for_events.set_state(PresenceState::Playing {
-                                game_name: name,
-                                slug,
-                            });
+                        Ok(LauncherEvent::GameSessionStarted { name, .. }) => {
+                            discord_for_events.set_state(PresenceState::Playing { game_name: name });
                         }
                         Ok(LauncherEvent::GameSessionEnded { .. }) => {
                             discord_for_events.set_state(PresenceState::Idle);

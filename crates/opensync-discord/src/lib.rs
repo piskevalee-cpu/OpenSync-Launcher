@@ -46,8 +46,8 @@ fn logo_image() -> &'static str {
 pub enum PresenceState {
     /// Launcher open, no game running (including the login screen).
     Idle,
-    /// A game is running. `slug` maps to the `cover_<slug>` Discord asset.
-    Playing { game_name: String, slug: String },
+    /// A game is running.
+    Playing { game_name: String },
 }
 
 enum Command {
@@ -197,25 +197,6 @@ fn clear_and_close(client: &mut Option<DiscordIpcClient>, connected: &mut bool) 
     *connected = false;
 }
 
-/// Discord asset keys are lower-case with separators; game slugs already follow
-/// that rule server-side, but sanitize defensively for older/imported entries.
-pub fn cover_asset_key(slug: &str) -> String {
-    let safe: String = slug
-        .chars()
-        .map(|c| {
-            if c.is_ascii_uppercase() {
-                c.to_ascii_lowercase()
-            } else if c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_' {
-                c
-            } else {
-                '_'
-            }
-        })
-        .take(64)
-        .collect();
-    format!("cover_{safe}")
-}
-
 fn now_secs() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -234,22 +215,13 @@ fn send_state(client: &mut DiscordIpcClient, state: &PresenceState) -> Result<()
                 .state("Browsing library")
                 .assets(Assets::new().large_image(logo_image()).large_text("OpenSync")),
         ),
-        PresenceState::Playing { game_name, slug } => {
-            let cover = cover_asset_key(slug);
-            client.set_activity(
-                Activity::new()
-                    .details(game_name)
-                    .state("In game")
-                    .assets(
-                        Assets::new()
-                            .large_image(&cover)
-                            .large_text(game_name)
-                            .small_image(logo_image())
-                            .small_text("OpenSync"),
-                    )
-                    .timestamps(Timestamps::new().start(now_secs())),
-            )
-        }
+        PresenceState::Playing { game_name } => client.set_activity(
+            Activity::new()
+                .details(game_name)
+                .state("In game")
+                .assets(Assets::new().large_image(logo_image()).large_text(game_name))
+                .timestamps(Timestamps::new().start(now_secs())),
+        ),
     }
 }
 
@@ -258,21 +230,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn cover_asset_key_is_stable_and_safe() {
-        assert_eq!(cover_asset_key("fogwoods"), "cover_fogwoods");
-        assert_eq!(
-            cover_asset_key("cyber-runner-2077"),
-            "cover_cyber-runner-2077"
-        );
-        assert_eq!(cover_asset_key("A/B C"), "cover_a_b_c");
-        assert!(cover_asset_key(&"x".repeat(100)).len() <= 64 + "cover_".len());
-    }
-
-    #[test]
     fn presence_states_compare_by_value() {
         let a = PresenceState::Playing {
             game_name: "Fogwoods".into(),
-            slug: "fogwoods".into(),
         };
         let b = a.clone();
         assert_eq!(a, b);

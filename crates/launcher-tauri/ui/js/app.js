@@ -3809,7 +3809,7 @@ function renderDiscordSetting(host) {
       <span class="settings-toggle-track" aria-hidden="true"></span>
       <span class="settings-toggle-label">Show my OpenSync activity on Discord</span>
     </label>
-    <p class="small faint">On by default. Discord must be running on this device. Game covers use Discord assets named <code>cover_&lt;slug&gt;</code>.</p>
+    <p class="small faint">On by default. Discord must be running on this device.</p>
   `;
   host.querySelector('#discord-rpc-toggle')?.addEventListener('change', async (e) => {
     const enabled = e.target.checked;
