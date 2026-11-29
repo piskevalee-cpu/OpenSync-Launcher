@@ -1010,11 +1010,31 @@ pub async fn fetch_latest_ge_proton() -> Result<GeProtonRelease, String> {
         .map_err(err_str)
 }
 
+/// Releases come from the webview, so never accept arbitrary URLs: only the
+/// official GitHub-hosted assets are eligible for download and extraction.
+fn validate_ge_proton_release(release: &GeProtonRelease) -> Result<(), String> {
+    let sha = release
+        .sha512_url
+        .as_deref()
+        .ok_or_else(|| "a SHA-512 checksum URL is required".to_string())?;
+    for url in [release.tarball_url.as_str(), sha] {
+        if !url.starts_with("https://")
+            || !(url.starts_with("https://github.com/")
+                || url.starts_with("https://objects.githubusercontent.com/")
+                || url.starts_with("https://raw.githubusercontent.com/"))
+        {
+            return Err(format!("untrusted GE-Proton asset URL: {url}"));
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command(rename_all = "snake_case")]
 pub async fn download_ge_proton(
     state: State<'_, AppState>,
     release: GeProtonRelease,
 ) -> Result<String, String> {
+    validate_ge_proton_release(&release)?;
     state
         .core
         .start_ge_proton_download(release)
