@@ -2129,6 +2129,8 @@ function renderLibraryView() {
   libSortControl?.set(state.sortBy);
 
   renderLibraryGrid();
+  // Re-sync in case this view was rendered directly (not via navigate()).
+  syncFabVisibility();
 }
 
 function renderLibraryGrid() {
@@ -2467,15 +2469,17 @@ function renderGameDetailView() {
     ? `<dl class="req-list">${req.pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${req.notes.length ? `<p class="small muted" style="margin-top:10px;">${esc(req.notes.join(' '))}</p>` : ''}`
     : `<p class="muted">${esc(g.system_requirements || 'No system requirements listed.')}</p>`;
 
+  // Only states not already shown by the action buttons get a label:
+  // "Installed"/"Archive ready" duplicated Play/Install, so they are gone.
   const syncBadge = g.installed
     ? g.pending_sync
       ? `<span class="badge badge-warn">Pending save sync</span>`
       : g.last_synced_at
         ? `<span class="badge badge-accent">Synced ${esc(humanRelativeDate(g.last_synced_at))}</span>`
-        : `<span class="badge badge-accent">Installed</span>`
+        : ''
     : g.has_overlay
       ? `<span class="badge badge-info">Cloud save available</span>`
-      : `<span class="badge">Archive ready</span>`;
+      : '';
 
   const runtimeBadge = isWindows
     ? `<span class="badge">${icon('cpu', 12)}${isWindowsHost ? 'Native Windows' : 'Windows via Proton'}</span>`
@@ -2840,21 +2844,29 @@ function renderDownloadsView() {
   syncDownloadsListDom();
 }
 
-function stageBadgeHtml(job) {
-  switch (job.stage) {
-    case 'downloading':
-      return `<span class="badge badge-accent">Downloading</span>`;
-    case 'paused':
-      return `<span class="badge badge-warn">Paused</span>`;
-    case 'verifying':
-      return `<span class="badge badge-info">${icon('shield-check', 12)}Verifying</span>`;
-    case 'completed':
-      return `<span class="badge badge-accent">${icon('check', 12)}Ready</span>`;
-    case 'failed':
-      return `<span class="badge badge-danger">Failed</span>`;
-    default:
-      return `<span class="badge">Queued</span>`;
+function downloadCoverHtml(job) {
+  // Crisp portrait cover thumb over the same art blurred as a background
+  // bleed across the first quarter of the card (see AGENTS.md "Download
+  // cards"). No status pill is rendered anywhere in the card — status is
+  // plain text in the lower row.
+  if (job.kind === 'ge_proton') {
+    return `<div class="dl-bleed dl-bleed-icon" aria-hidden="true">${icon('cpu', 26)}</div>`
+      + `<div class="dl-cover dl-cover-icon" aria-hidden="true">${icon('cpu', 26)}</div>`;
   }
+  const game = job.game_id != null ? state.library.find((g) => g.game_id === job.game_id) : null;
+  const coverUrl = job.game_id != null ? state.coverCache.get(job.game_id) : null;
+  const bleed = coverUrl
+    ? `<div class="dl-bleed" aria-hidden="true"><img class="dl-bleed-img" src="${esc(coverUrl)}" alt="" decoding="async" /></div>`
+    : game?.has_cover
+      // Slot is swapped for the real cover by ensureCover() once loaded.
+      ? `<div class="dl-bleed" aria-hidden="true"><div class="card-cover-placeholder" data-cover-game="${game.game_id}" data-cover-class="dl-bleed-img"><span class="card-cover-monogram">${esc(monogram(job.title))}</span></div></div>`
+      : `<div class="dl-bleed" aria-hidden="true"><div class="card-cover-placeholder"><span class="card-cover-monogram">${esc(monogram(job.title))}</span></div></div>`;
+  const thumb = coverUrl
+    ? `<div class="dl-cover"><img class="dl-cover-img" src="${esc(coverUrl)}" alt="${esc(job.title)}" decoding="async" /></div>`
+    : game?.has_cover
+      ? `<div class="dl-cover"><div class="card-cover-placeholder" data-cover-game="${game.game_id}" data-cover-class="dl-cover-img" aria-hidden="true"><span class="card-cover-monogram">${esc(monogram(job.title))}</span></div></div>`
+      : `<div class="dl-cover dl-cover-mono" aria-hidden="true"><span class="card-cover-monogram">${esc(monogram(job.title))}</span></div>`;
+  return bleed + thumb;
 }
 
 function buildDownloadCard(job) {
@@ -2862,42 +2874,40 @@ function buildDownloadCard(job) {
   card.className = 'dl-card';
   card.dataset.jobId = job.job_id;
   card.innerHTML = `
-    <div class="dl-card-top">
-      <div class="dl-title-group">
-        <div class="dl-title-row">
-          <span class="dl-title">${esc(job.title)}</span>
-          <span class="badge">${job.kind === 'ge_proton' ? 'GE-Proton' : 'Game'}</span>
-          <span data-dl-stage></span>
-        </div>
-        <div class="dl-subtitle" data-dl-subtitle>${esc(job.subtitle || '')}</div>
-      </div>
+    ${downloadCoverHtml(job)}
 
-      <div class="dl-metrics-actions">
-        <div class="dl-speed-block">
-          <div class="dl-speed-val" data-dl-speed></div>
-          <div class="dl-eta-val" data-dl-eta></div>
+    <div class="dl-card-main">
+      <div class="dl-card-top">
+        <div class="dl-title-group">
+          <div class="dl-title-row">
+            <span class="dl-title">${esc(job.title)}</span>
+          </div>
+          <div class="dl-subtitle" data-dl-subtitle>${esc(job.subtitle || '')}</div>
+          <div class="dl-current-file" data-dl-file></div>
         </div>
         <div class="dl-controls" data-dl-controls></div>
       </div>
-    </div>
 
-    <div class="dl-waveform-box">
-      <canvas class="dl-waveform-canvas"></canvas>
-    </div>
-
-    <div class="dl-progress-track">
-      <div class="dl-progress-fill" data-dl-bar></div>
-    </div>
-
-    <div class="dl-footer-row">
-      <span class="dl-current-file" data-dl-file></span>
-      <span data-dl-bytes></span>
+      <div class="dl-lower">
+        <div class="dl-progress-track">
+          <div class="dl-progress-fill" data-dl-bar></div>
+        </div>
+        <div class="dl-footer-row">
+          <span data-dl-bytes></span>
+          <span class="dl-status-right">
+            <span class="dl-speed-val" data-dl-speed></span>
+            <span class="dl-eta-sep" data-dl-eta-sep aria-hidden="true">·</span>
+            <span class="dl-eta-val" data-dl-eta></span>
+          </span>
+        </div>
+      </div>
     </div>
   `;
 
-  const canvas = card.querySelector('.dl-waveform-canvas');
-  const wf = new WaveformCanvas(canvas, job.speed_samples || [], job.paused || job.stage === 'paused');
-  activeWaveforms.set(job.job_id, wf);
+  if (job.kind === 'game' && job.game_id != null) {
+    const game = state.library.find((g) => g.game_id === job.game_id);
+    if (game?.has_cover && !state.coverCache.get(job.game_id)) ensureCover(game);
+  }
 
   patchDownloadCard(card, job);
   return card;
@@ -2915,9 +2925,6 @@ function patchDownloadCard(card, job) {
   card.classList.toggle('is-active', job.stage === 'downloading' && !isPaused);
   card.classList.toggle('is-paused', isPaused);
 
-  const stageEl = card.querySelector('[data-dl-stage]');
-  if (stageEl) stageEl.innerHTML = stageBadgeHtml(job);
-
   const speedEl = card.querySelector('[data-dl-speed]');
   if (speedEl) {
     speedEl.textContent = isPaused
@@ -2931,13 +2938,13 @@ function patchDownloadCard(card, job) {
 
   const etaEl = card.querySelector('[data-dl-eta]');
   if (etaEl) {
-    etaEl.textContent = isPaused
-      ? 'Transfer paused'
+    etaEl.textContent = isPaused || isCompleted
+      ? ''
       : isVerifying
-        ? 'Checking hashes'
-        : isCompleted
-          ? `${pct.toFixed(0)}% verified`
-          : humanEta(job.eta_secs);
+        ? 'checking hashes'
+        : humanEta(job.eta_secs);
+    const sepEl = card.querySelector('[data-dl-eta-sep]');
+    if (sepEl) sepEl.hidden = !etaEl.textContent;
   }
 
   const bar = card.querySelector('[data-dl-bar]');
@@ -2952,8 +2959,10 @@ function patchDownloadCard(card, job) {
   if (fileEl) {
     fileEl.textContent = job.error
       ? `Error: ${job.error}`
-      : job.current_file
-        ? `Extracting ${job.current_file}`
+      : isPaused
+        ? (job.current_file ? `Paused · ${job.current_file}` : 'Transfer paused')
+        : job.current_file
+          ? `Extracting ${job.current_file}`
         : isCompleted
           ? (job.kind === 'ge_proton' ? 'Installed and verified with SHA-512' : 'Verified and ready to play')
           : 'Waiting for stream…';

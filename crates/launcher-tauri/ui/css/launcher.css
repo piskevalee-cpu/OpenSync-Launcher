@@ -339,11 +339,8 @@ body.is-scrolled .topbar {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
-  border-radius: var(--pill);
-  background: var(--tonal);
-  border: 1px solid var(--hairline);
-  color: var(--fg);
+  padding: 0 2px;
+  color: var(--muted);
   font-family: var(--display);
   font-size: 11px;
   font-weight: 600;
@@ -352,9 +349,7 @@ body.is-scrolled .topbar {
 }
 
 .nav-dl-pill.is-paused {
-  background: var(--warn-dim);
-  border-color: rgba(255, 209, 102, 0.36);
-  color: var(--warn);
+  color: var(--muted);
 }
 
 .topbar-user {
@@ -440,19 +435,19 @@ body.is-scrolled .topbar {
   gap: 8px;
 }
 
+/* Topbar connection state is bare text + dot, never a pill (see AGENTS.md). */
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px;
-  border-radius: var(--pill);
-  background: var(--tonal);
-  border: 1px solid var(--hairline);
+  padding: 2px 4px;
+  background: transparent;
+  border: none;
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
-  transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+  transition: color 0.15s var(--ease);
 }
 
 .status-pill.is-online {
@@ -460,16 +455,12 @@ body.is-scrolled .topbar {
 }
 
 .status-pill-warn {
-  border-color: rgba(255, 209, 102, 0.3);
-  background: var(--warn-dim);
-  color: var(--warn);
+  color: var(--muted);
   cursor: pointer;
 }
 
 .status-pill-warn:hover {
-  border-color: rgba(255, 209, 102, 0.5);
-  background: rgba(255, 209, 102, 0.16);
-  color: var(--warn);
+  color: var(--fg);
 }
 
 .status-dot {
@@ -801,9 +792,9 @@ button:disabled,
 }
 
 .btn-playing {
-  background: var(--accent-dim);
-  color: var(--accent);
-  border-color: rgba(125, 250, 155, 0.4);
+  background: var(--tonal);
+  color: var(--fg);
+  border-color: var(--hairline);
 }
 
 .btn-danger {
@@ -866,46 +857,36 @@ button:disabled,
 
 /* ---------- Badges & pills ---------- */
 
+/* Status labels are plain text, never pills (see AGENTS.md). */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
-  border-radius: var(--pill);
-  font-family: var(--display);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border: 1px solid var(--hairline);
-  background: var(--tonal);
-  color: var(--fg);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
   line-height: 1.45;
   white-space: nowrap;
 }
 
 .badge-accent {
-  color: var(--accent);
-  border-color: rgba(125, 250, 155, 0.3);
-  background: var(--accent-dim);
+  color: var(--fg);
+  font-weight: 600;
 }
 
 .badge-warn,
 .badge-admin {
-  color: var(--warn);
-  border-color: rgba(255, 209, 102, 0.28);
-  background: var(--warn-dim);
+  color: var(--fg);
+  font-weight: 600;
 }
 
 .badge-info {
-  color: var(--info);
-  border-color: rgba(125, 184, 255, 0.3);
-  background: var(--info-dim);
+  color: var(--muted);
 }
 
 .badge-danger {
   color: var(--danger);
-  border-color: rgba(255, 122, 122, 0.3);
-  background: var(--danger-dim);
+  font-weight: 600;
 }
 
 /* ---------- Inputs & selects (clean cross-platform WebKitGTK styling) ---------- */
@@ -1459,12 +1440,11 @@ textarea.input {
 
 .card-center-btn:hover,
 .card.steam-card.gp-focused .card-center-btn {
-  color: var(--accent);
-  background: rgba(14, 24, 18, 0.72);
-  border-color: rgba(125, 250, 155, 0.78);
+  color: #FFFFFF;
+  background: rgba(14, 14, 20, 0.72);
+  border-color: rgba(255, 255, 255, 0.65);
   box-shadow:
     0 12px 30px rgba(0, 0, 0, 0.58),
-    0 0 20px rgba(125, 250, 155, 0.26),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
@@ -1481,25 +1461,25 @@ textarea.input {
 }
 
 .card-center-btn.is-playing {
-  color: var(--accent);
-  background: rgba(9, 20, 14, 0.78);
-  border-color: var(--accent);
+  color: #FFFFFF;
+  background: rgba(14, 14, 20, 0.78);
+  border-color: rgba(255, 255, 255, 0.55);
   animation: play-ring-pulse 1.8s ease-in-out infinite;
 }
 
 @keyframes play-ring-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(125, 250, 155, 0.36), 0 10px 26px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.28), 0 10px 26px rgba(0, 0, 0, 0.5);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(125, 250, 155, 0), 0 10px 26px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0), 0 10px 26px rgba(0, 0, 0, 0.5);
   }
 }
 
 .card-dl-pct {
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent);
+  color: #FFFFFF;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1989,20 +1969,129 @@ textarea.input {
 
 .dl-card {
   contain: layout style;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
   background: var(--panel);
   border: 1px solid var(--hairline);
   border-radius: var(--frame);
-  padding: 18px;
-  margin-bottom: 18px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
   transition: border-color 0.2s ease;
 }
 
+.dl-cover {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: 80px;
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--elevated);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.dl-cover-img,
+.dl-cover .card-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dl-cover-icon,
+.dl-cover-mono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.dl-cover-mono .card-cover-monogram {
+  font-size: 26px;
+}
+
 .dl-card.is-active {
-  border-color: rgba(125, 250, 155, 0.3);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Blurred cover bleed across the first quarter of the card background,
+   gradient-faded into the panel color (see AGENTS.md "Download cards"). */
+.dl-bleed {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  min-width: 150px;
+  overflow: hidden;
+  background: var(--elevated);
+  pointer-events: none;
+}
+
+.dl-bleed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(17, 19, 24, 0.28) 0%,
+    rgba(17, 19, 24, 0.62) 52%,
+    var(--panel) 97%
+  );
+}
+
+.dl-bleed-img,
+.dl-bleed .card-cover-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: blur(14px) saturate(1.15) brightness(0.55);
+  transform: scale(1.18);
+}
+
+.dl-bleed .card-cover-placeholder {
+  filter: none;
+  transform: none;
+}
+
+.dl-bleed .card-cover-monogram {
+  font-size: 40px;
+}
+
+.dl-bleed-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(244, 246, 250, 0.35);
+}
+
+.dl-card-main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 118px;
+}
+
+.dl-lower {
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .dl-card.is-paused {
-  border-color: rgba(255, 209, 102, 0.32);
+  /* Border stays neutral at all times — state is told by text, not outline color. */
+  border-color: var(--hairline);
 }
 
 .dl-card-top {
@@ -2010,7 +2099,6 @@ textarea.input {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 14px;
 }
 
 .dl-title-group {
@@ -2038,102 +2126,68 @@ textarea.input {
   margin-top: 3px;
 }
 
-.dl-metrics-actions {
-  display: flex;
+.dl-controls {
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-.dl-speed-block {
-  text-align: right;
+.dl-progress-track {
+  height: 4px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.dl-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--pill);
+  background: var(--primary-fill);
+  transition: width 0.25s linear, background 0.2s ease, opacity 0.2s ease;
+}
+
+.dl-progress-fill[data-paused="true"] {
+  background: rgba(244, 246, 250, 0.45);
+}
+
+.dl-progress-fill[data-verifying="true"] {
+  background: rgba(244, 246, 250, 0.55);
+  animation: dl-verifying-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes dl-verifying-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.dl-status-right {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .dl-speed-val {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--accent);
-  line-height: 1.2;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg);
 }
 
 .dl-card.is-paused .dl-speed-val {
-  color: var(--warn);
+  color: var(--muted);
+}
+
+.dl-eta-sep {
+  color: var(--faint);
 }
 
 .dl-eta-val {
   font-size: 12px;
   color: var(--muted);
-}
-
-.dl-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dl-waveform-box {
-  height: 118px;
-  width: 100%;
-  background: var(--canvas);
-  border: 1px solid var(--hairline);
-  border-radius: var(--tile);
-  overflow: hidden;
-  margin-bottom: 14px;
-  position: relative;
-}
-
-.dl-waveform-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.dl-progress-track {
-  position: relative;
-  height: 10px;
-  border-radius: var(--pill);
-  background: var(--elevated);
-  border: 1px solid var(--hairline);
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-
-.dl-progress-fill {
-  position: relative;
-  height: 100%;
-  width: 0%;
-  border-radius: var(--pill);
-  background: linear-gradient(90deg, rgba(125, 250, 155, 0.5) 0%, var(--accent) 100%);
-  transition: width 0.25s linear, background 0.2s ease;
-  overflow: hidden;
-}
-
-.dl-progress-fill[data-paused="true"] {
-  background: linear-gradient(90deg, rgba(255, 209, 102, 0.5) 0%, var(--warn) 100%);
-}
-
-.dl-progress-fill[data-verifying="true"] {
-  background: linear-gradient(90deg, rgba(125, 184, 255, 0.5) 0%, var(--info) 100%);
-}
-
-.dl-progress-fill[data-moving="true"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.36) 50%,
-    transparent 100%
-  );
-  transform: translateX(-100%);
-  animation: progress-sheen 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes progress-sheen {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
 }
 
 .dl-footer-row {
@@ -2151,9 +2205,26 @@ textarea.input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--fg);
+  color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 11.5px;
+  margin-top: 5px;
+}
+
+@media (max-width: 760px) {
+  .dl-card {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .dl-cover {
+    width: 58px;
+    border-radius: 10px;
+  }
+
+  .dl-bleed {
+    width: 38%;
+  }
 }
 
 /* ---------- Settings view ---------- */
@@ -2316,7 +2387,7 @@ textarea.input {
 }
 
 .profile-card.active {
-  border-color: rgba(125, 250, 155, 0.45);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .profile-card-actions {
@@ -2736,17 +2807,17 @@ body.has-gamepad-bar .toast-stack {
   animation: toast-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.toast.accent { border-color: rgba(125, 250, 155, 0.4); }
-.toast.warn { border-color: rgba(255, 209, 102, 0.4); }
-.toast.danger { border-color: rgba(255, 122, 122, 0.45); }
+/* Notification chrome stays neutral for every kind — see AGENTS.md. */
+.toast.accent,
+.toast.warn,
+.toast.danger { border-color: var(--border-bright); }
 
 .toast-icon {
   display: inline-flex;
   flex-shrink: 0;
+  color: var(--fg);
 }
 
-.toast.accent .toast-icon { color: var(--accent); }
-.toast.warn .toast-icon { color: var(--warn); }
 .toast.danger .toast-icon { color: var(--danger); }
 
 @keyframes toast-in {
@@ -2960,9 +3031,9 @@ body.has-gamepad-bar .toast-stack {
 }
 
 .activity-trigger.is-syncing {
-  border-color: rgba(125, 250, 155, 0.4);
-  background: var(--accent-dim);
-  color: var(--accent);
+  border-color: var(--border-bright);
+  background: var(--tonal-hover);
+  color: var(--fg);
 }
 
 .activity-count-pill {
@@ -2981,8 +3052,8 @@ body.has-gamepad-bar .toast-stack {
 }
 
 .activity-trigger.is-syncing .activity-count-pill {
-  background: rgba(125, 250, 155, 0.2);
-  color: var(--accent);
+  background: var(--tonal-hover);
+  color: var(--fg);
 }
 
 @keyframes sync-spin {
@@ -3076,29 +3147,7 @@ body.has-gamepad-bar .toast-stack {
   border: 1px solid var(--hairline);
 }
 
-.activity-item.level-accent .activity-icon {
-  background: var(--accent-dim);
-  color: var(--accent);
-  border-color: rgba(125, 250, 155, 0.3);
-}
-
-.activity-item.level-warn .activity-icon {
-  background: var(--warn-dim);
-  color: var(--warn);
-  border-color: rgba(255, 209, 102, 0.32);
-}
-
-.activity-item.level-danger .activity-icon {
-  background: var(--danger-dim);
-  color: var(--danger);
-  border-color: rgba(255, 122, 122, 0.32);
-}
-
-.activity-item.level-info .activity-icon {
-  background: var(--info-dim);
-  color: var(--info);
-  border-color: rgba(125, 184, 255, 0.28);
-}
+/* Activity levels carry no color (see AGENTS.md) — the entry text says it all. */
 
 .activity-body {
   flex: 1;
@@ -3174,7 +3223,7 @@ body.has-gamepad-bar .toast-stack {
 }
 
 .sync-banner.is-warn {
-  border-color: rgba(255, 209, 102, 0.42);
+  border-color: var(--border-bright);
 }
 
 .sync-banner-main {
@@ -3191,15 +3240,15 @@ body.has-gamepad-bar .toast-stack {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--accent-dim);
-  border: 1px solid rgba(125, 250, 155, 0.3);
-  color: var(--accent);
+  background: var(--elevated);
+  border: 1px solid var(--hairline);
+  color: var(--fg);
 }
 
 .sync-banner.is-warn .sync-banner-icon {
-  background: var(--warn-dim);
-  border-color: rgba(255, 209, 102, 0.38);
-  color: var(--warn);
+  background: var(--elevated);
+  border-color: var(--hairline);
+  color: var(--fg);
 }
 
 .sync-banner-text {
@@ -3233,7 +3282,7 @@ body.has-gamepad-bar .toast-stack {
 .sync-banner-fill {
   height: 100%;
   border-radius: var(--pill);
-  background: var(--accent);
+  background: var(--primary-fill);
   width: 45%;
   animation: sync-indeterminate 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
@@ -3285,8 +3334,8 @@ body.has-gamepad-bar .toast-stack {
 }
 
 .shutdown-status-box.is-warn {
-  background: var(--warn-dim);
-  border-color: rgba(255, 209, 102, 0.32);
+  background: var(--elevated);
+  border-color: var(--hairline);
 }
 
 /* ---------- Library upload FAB ---------- */
@@ -3384,9 +3433,9 @@ body.has-gamepad-bar .fab-upload {
 }
 
 .topbar-upload-pill.is-paused {
-  background: var(--warn-dim);
-  border-color: rgba(255, 209, 102, 0.42);
-  color: var(--warn);
+  background: var(--tonal);
+  border-color: var(--hairline);
+  color: var(--muted);
 }
 
 /* ---------- Full upload view ---------- */
@@ -3556,38 +3605,30 @@ body.has-gamepad-bar .fab-upload {
   gap: 10px;
 }
 
+/* Upload phase is plain text, never a pill (see AGENTS.md). */
 .upload-phase-badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 3px 10px;
-  border-radius: var(--pill);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  border: 1px solid rgba(125, 250, 155, 0.3);
-  background: var(--accent-dim);
-  color: var(--accent);
+  color: var(--fg);
   white-space: nowrap;
 }
 
 .upload-phase-badge.is-paused {
-  border-color: rgba(255, 209, 102, 0.4);
-  background: var(--warn-dim);
-  color: var(--warn);
+  color: var(--muted);
 }
 
 .upload-phase-badge.is-failed {
-  border-color: rgba(255, 122, 122, 0.4);
-  background: var(--danger-dim);
   color: var(--danger);
 }
 
 .upload-progress-track {
   width: 100%;
-  height: 10px;
+  height: 4px;
   border-radius: var(--pill);
-  background: var(--elevated);
-  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
   margin: 12px 0;
 }
@@ -3596,7 +3637,7 @@ body.has-gamepad-bar .fab-upload {
   height: 100%;
   width: 0%;
   border-radius: var(--pill);
-  background: linear-gradient(90deg, rgba(125, 250, 155, 0.5), var(--accent));
+  background: var(--primary-fill);
   transition: width 0.18s linear;
 }
 

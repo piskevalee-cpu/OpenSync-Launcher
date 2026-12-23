@@ -22,6 +22,17 @@ default-members = [
     "crates/launcher-core",
 ]
 
+[profile.release]
+# Faster/smaller shipped binary: cross-crate inlining via thin LTO and a
+# single codegen unit. `strip` matches what CI already does for the
+# AppImage/Flatpak binaries, now also for the Windows .exe. Panic strategy
+# is deliberately left at unwind so spawn_blocking panics stay contained
+# per-task instead of aborting the launcher.
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = true
+
 [workspace.package]
 version = "0.4.3"
 edition = "2024"

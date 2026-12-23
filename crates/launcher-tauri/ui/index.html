@@ -37,8 +37,12 @@
     </header>
 
     <main id="view" class="workspace" tabindex="-1"></main>
-    <button type="button" class="fab-upload" id="fab-upload" aria-label="Upload a game" title="Upload a game" hidden></button>
   </div>
+
+  <!-- Direct <body> child on purpose: a position:fixed element nested inside
+       .shell can be anchored into the document flow (below the fold) by
+       WebKitGTK when body is a scroll container (overflow-x: hidden). -->
+  <button type="button" class="fab-upload" id="fab-upload" aria-label="Upload a game" title="Upload a game" hidden></button>
 
   <footer class="gamepad-bar" id="gamepad-bar" aria-live="polite" hidden></footer>
 
